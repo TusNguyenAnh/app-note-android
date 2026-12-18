@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.FlyNote.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/flynote_background</item>
+        <item name="android:statusBarColor">@color/flynote_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/flynote_primary</item>
+    </style>
+
+    <style name="Theme.FlyNote" parent="Theme.FlyNote.Base" />
+</resources>
