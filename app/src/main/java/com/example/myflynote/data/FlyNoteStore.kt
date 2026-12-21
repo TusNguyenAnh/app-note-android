@@ -13,7 +13,10 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 internal class FlyNoteStore(context: Context) {
-    private val file = AtomicFile(File(context.noBackupFilesDir, "startup.json"))
+    private val appContext = context.applicationContext
+    private val file by lazy {
+        AtomicFile(File(appContext.noBackupFilesDir, "startup.json"))
+    }
     suspend fun resolve(sessionId: String, hasInternet: Boolean): StartupCase =
         withContext(Dispatchers.IO) {
             synchronized(fileLock) {

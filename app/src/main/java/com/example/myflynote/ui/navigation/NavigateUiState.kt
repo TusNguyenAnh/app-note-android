@@ -2,8 +2,6 @@ package com.example.myflynote.ui.navigation
 
 import com.example.myflynote.model.StartupCase
 
-internal const val SPLASH_PROGRESS_DURATION_MS = 2_000L
-
 internal enum class StartupStep {
     SPLASH,
     INTRODUCTION,

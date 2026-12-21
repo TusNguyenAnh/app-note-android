@@ -13,6 +13,6 @@ internal fun FlyNoteLogo() {
     Image(
         painter = painterResource(R.drawable.ic_flynote),
         contentDescription = null,
-        modifier = Modifier.size(72.dp)
+        modifier = Modifier.size(100.dp)
     )
 }

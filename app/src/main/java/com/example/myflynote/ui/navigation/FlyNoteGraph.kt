@@ -1,6 +1,9 @@
 package com.example.myflynote.ui.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.myflynote.model.StartupCase
 import com.example.myflynote.ui.ad.AdPreparationResult
 import com.example.myflynote.ui.ad.AdViewModel
 import com.example.myflynote.ui.ad.AppOpenAdScreen
@@ -62,13 +66,18 @@ internal fun FlyNoteGraph(
         navController = navController,
         startDestination = FlyNoteRoute.Splash,
         modifier = modifier,
+        enterTransition = { fadeIn(animationSpec = tween(150)) },
+        exitTransition = { fadeOut(animationSpec = tween(150)) },
     ) {
         composable<FlyNoteRoute.Splash> {
             val splashViewModel: SplashViewModel = viewModel()
             val splashStartedAtMillis by splashViewModel.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) {
+                splashViewModel.onSplashShown()
+            }
             SplashScreen(
                 startedAtMillis = splashStartedAtMillis,
-                showAdNotice = state.step == StartupStep.PREPARING_AD,
+                showAdNotice = state.startupCase == StartupCase.RETURNING_ONLINE,
                 onFinished = flyNoteViewModel::onSplashFinished
             )
         }

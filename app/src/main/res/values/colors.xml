@@ -2,4 +2,5 @@
 <resources>
     <color name="flynote_background">#E4F3FB</color>
     <color name="flynote_primary">#144159</color>
+    <color name="flynote_blue">#199DFF</color>
 </resources>
