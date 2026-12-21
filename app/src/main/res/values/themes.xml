@@ -5,7 +5,7 @@
         <item name="android:windowBackground">@color/flynote_background</item>
         <item name="android:statusBarColor">@color/flynote_background</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/flynote_primary</item>
+        <item name="android:navigationBarColor">@color/flynote_background</item>
     </style>
 
     <style name="Theme.FlyNote" parent="Theme.FlyNote.Base" />

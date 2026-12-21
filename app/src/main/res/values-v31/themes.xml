@@ -2,6 +2,7 @@
 <resources>
 
     <style name="Theme.FlyNote" parent="Theme.FlyNote.Base">
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowSplashScreenBackground">@color/flynote_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_flynote</item>
     </style>

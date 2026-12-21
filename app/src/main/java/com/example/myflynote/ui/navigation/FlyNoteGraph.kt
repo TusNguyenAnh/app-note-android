@@ -1,5 +1,6 @@
 package com.example.myflynote.ui.navigation
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -8,6 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -15,7 +20,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.myflynote.model.StartupCase
 import com.example.myflynote.ui.ad.AdPreparationResult
 import com.example.myflynote.ui.ad.AdViewModel
 import com.example.myflynote.ui.ad.AppOpenAdScreen
@@ -38,8 +42,22 @@ internal fun FlyNoteGraph(
     val state by flyNoteViewModel.uiState.collectAsStateWithLifecycle()
     val adState by adViewModel.uiState.collectAsStateWithLifecycle()
     val targetRoute = state.step.toRoute()
+    val view = LocalView.current
 
     LaunchedEffect(state.step) {
+        if (!view.isInEditMode) {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (state.step.shouldHideNavigationBar()) {
+                    controller.hide(WindowInsetsCompat.Type.navigationBars())
+                } else {
+                    controller.show(WindowInsetsCompat.Type.navigationBars())
+                }
+            }
+        }
         if (state.step == StartupStep.PREPARING_AD) {
             adViewModel.prepareAd(flyNoteViewModel.isSplashFinished)
         }
@@ -77,7 +95,7 @@ internal fun FlyNoteGraph(
             }
             SplashScreen(
                 startedAtMillis = splashStartedAtMillis,
-                showAdNotice = state.startupCase == StartupCase.RETURNING_ONLINE,
+                showAdNotice = state.step == StartupStep.PREPARING_AD,
                 onFinished = flyNoteViewModel::onSplashFinished
             )
         }
@@ -143,6 +161,17 @@ internal fun FlyNoteGraph(
             )
         }
     }
+}
+
+private fun StartupStep.shouldHideNavigationBar(): Boolean = when (this) {
+    StartupStep.SPLASH,
+    StartupStep.PREPARING_AD,
+    StartupStep.INTRODUCTION,
+    StartupStep.TRIAL_TRANSITION,
+    StartupStep.APP_OPEN_AD -> true
+
+    StartupStep.PAYWALL,
+    StartupStep.HOME -> false
 }
 
 private fun StartupStep.toRoute(): FlyNoteRoute = when (this) {

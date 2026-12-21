@@ -1,6 +1,7 @@
 package com.example.myflynote.ui.splash
 
 import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +27,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,7 +38,6 @@ import com.example.myflynote.ui.components.FlyNoteLogo
 import com.example.myflynote.ui.components.TrustedUsersBadge
 import com.example.myflynote.ui.theme.FlyNoteBlue
 import com.example.myflynote.ui.theme.FlyNoteCompanyNameTextStyle
-import com.example.myflynote.ui.theme.FlyNoteProgressTrack
 import com.example.myflynote.ui.theme.FlyNoteTheme
 
 @Composable
@@ -61,17 +62,27 @@ internal fun SplashScreen(
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        color = MaterialTheme.colorScheme.background
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFD8EFFD),
+                        Color(0xFFEAF7FE),
+                        Color(0xFFF3FAFF)
+                    )
+                )
+            ),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row() {
+            Row {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(text = stringResource(R.string.from))
                     Text(
@@ -81,16 +92,14 @@ internal fun SplashScreen(
                 }
             }
 
-            Row() {
+            Row {
                 FlyNoteLogo()
             }
 
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 48.dp),
+                    .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(30.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -105,6 +114,8 @@ internal fun SplashScreen(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(20.dp))
+
                 LinearProgressIndicator(
                     progress = {
                         (elapsedMillis.toFloat() / SPLASH_PROGRESS_DURATION_MS).coerceIn(
@@ -114,10 +125,10 @@ internal fun SplashScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 32.dp)
-                        .height(8.dp),
+                        .padding(horizontal = 32.dp, vertical = 10.dp)
+                        .height(6.dp),
                     color = FlyNoteBlue,
-                    trackColor = FlyNoteProgressTrack,
+                    trackColor = Color.White,
                     strokeCap = StrokeCap.Round
                 )
 
