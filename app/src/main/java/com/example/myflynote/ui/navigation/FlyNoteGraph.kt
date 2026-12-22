@@ -1,6 +1,8 @@
 package com.example.myflynote.ui.navigation
 
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,6 +34,7 @@ import com.example.myflynote.ui.paywall.PaywallViewModel
 import com.example.myflynote.ui.splash.SplashScreen
 import com.example.myflynote.ui.splash.SplashViewModel
 
+@SuppressLint("SourceLockedOrientationActivity")
 @Composable
 internal fun FlyNoteGraph(
     modifier: Modifier = Modifier,
@@ -46,12 +49,17 @@ internal fun FlyNoteGraph(
 
     LaunchedEffect(state.step) {
         if (!view.isInEditMode) {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                val controller = WindowCompat.getInsetsController(window, view)
+            val activity = view.context as? Activity
+            if (activity != null) {
+                val controller = WindowCompat.getInsetsController(activity.window, view)
+                activity.requestedOrientation = if (state.step in PortraitLockedSteps) {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                }
                 controller.systemBarsBehavior =
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (state.step.shouldHideNavigationBar()) {
+                if (state.step in HiddenNavBarSteps) {
                     controller.hide(WindowInsetsCompat.Type.navigationBars())
                 } else {
                     controller.show(WindowInsetsCompat.Type.navigationBars())
@@ -88,6 +96,7 @@ internal fun FlyNoteGraph(
         exitTransition = { fadeOut(animationSpec = tween(150)) },
     ) {
         composable<FlyNoteRoute.Splash> {
+            BackHandler(enabled = true) {}
             val splashViewModel: SplashViewModel = viewModel()
             val splashStartedAtMillis by splashViewModel.uiState.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
@@ -101,6 +110,7 @@ internal fun FlyNoteGraph(
         }
 
         composable<FlyNoteRoute.Introduction> {
+            BackHandler(enabled = true) {}
             IntroductionScreen(
                 onStart = {
                     flyNoteViewModel.moveTo(StartupStep.INTRODUCTION, StartupStep.TRIAL_TRANSITION)
@@ -163,16 +173,19 @@ internal fun FlyNoteGraph(
     }
 }
 
-private fun StartupStep.shouldHideNavigationBar(): Boolean = when (this) {
+private val PortraitLockedSteps = setOf(
+    StartupStep.SPLASH,
+    StartupStep.PREPARING_AD,
+    StartupStep.INTRODUCTION
+)
+
+private val HiddenNavBarSteps = setOf(
     StartupStep.SPLASH,
     StartupStep.PREPARING_AD,
     StartupStep.INTRODUCTION,
     StartupStep.TRIAL_TRANSITION,
-    StartupStep.APP_OPEN_AD -> true
-
-    StartupStep.PAYWALL,
-    StartupStep.HOME -> false
-}
+    StartupStep.APP_OPEN_AD
+)
 
 private fun StartupStep.toRoute(): FlyNoteRoute = when (this) {
     StartupStep.SPLASH, StartupStep.PREPARING_AD -> FlyNoteRoute.Splash

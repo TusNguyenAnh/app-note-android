@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.myflynote.R
@@ -35,13 +37,16 @@ import com.example.myflynote.ui.theme.FlyNoteTheme
 @Composable
 internal fun TrustedUsersBadge(
     modifier: Modifier = Modifier,
+    countFontSize: TextUnit = 22.sp,
+    labelFontSize: TextUnit = countFontSize * 0.5f,
+    maxWidth: Dp = 220.dp,
     countText: String = stringResource(R.string.trusted_users_count),
     labelText: String = stringResource(R.string.trusted_users_label)
 ) {
     val laurelPainter = painterResource(R.drawable.ic_laurel_left)
 
     Row(
-        modifier = modifier.widthIn(max = 220.dp),
+        modifier = modifier.widthIn(max = maxWidth),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -68,7 +73,7 @@ internal fun TrustedUsersBadge(
                 overflow = TextOverflow.Ellipsis,
                 style = TextStyle(
                     color = FlyNoteBadgeTitle,
-                    fontSize = 22.sp,
+                    fontSize = countFontSize,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = FontFamily.SansSerif,
                     textAlign = TextAlign.Center,
@@ -81,8 +86,8 @@ internal fun TrustedUsersBadge(
                 overflow = TextOverflow.Ellipsis,
                 style = TextStyle(
                     color = FlyNoteBadgeSubtitle,
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
+                    fontSize = labelFontSize,
+                    lineHeight = labelFontSize * 1.25f,
                     fontWeight = FontWeight.Medium,
                     fontFamily = FontFamily.SansSerif,
                     textAlign = TextAlign.Center,

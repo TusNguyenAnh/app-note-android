@@ -5,6 +5,19 @@
     <string name="company">Atus Co. Ltd</string>
 
     <string name="close">Đóng</string>
+    <string name="intro_slide_welcome_prefix">Chào mừng bạn đến với</string>
+    <string name="intro_slide_welcome_brand_first">Atus</string>
+    <string name="intro_slide_welcome_brand_second">Note</string>
+    <string name="intro_slide_years_title">9 Năm Phát Triển</string>
+    <string name="intro_slide_years_subtitle">Từ cuộc sống đến công việc</string>
+    <string name="intro_summary_slogan">Ghi chú là người bạn\nđồng hành mỗi ngày.</string>
+    <string name="intro_summary_ready">Và Bây Giờ…</string>
+    <string name="intro_review_1_quote">“dễ ghi nhớ và tiện sử dụng”</string>
+    <string name="intro_review_1_author">Lê Điệp</string>
+    <string name="intro_review_2_quote">“Thật sự quá tiện ích, dễ sử dụng không chỉ note công việc mà có thể tạo danh sách việc cần làm mỗi ngày.”</string>
+    <string name="intro_review_2_author">Ngân Thịnh</string>
+    <string name="intro_review_3_quote">“Tuyệt vời, ghi chú thuận tiện, dễ mang theo mình, có thể điều chỉnh theme ghi chú theo ý thích.”</string>
+    <string name="intro_review_3_author">Thị Ngọc Trang Nguyễn</string>
     <string name="introduction_title">Chào mừng bạn đến với FlyNote</string>
     <string name="introduction_description">Ghi lại ý tưởng và sắp xếp những việc cần làm mỗi ngày.</string>
     <string name="introduction_review">“Dễ ghi nhớ và tiện sử dụng”</string>

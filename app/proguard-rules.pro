@@ -17,3 +17,4 @@
 -keep enum com.example.myflynote.ui.navigation.StartupStep { *; }
 -keep enum com.example.myflynote.ui.paywall.PaywallDialog { *; }
 -keep enum com.example.myflynote.ui.home.HomeAction { *; }
+-keep enum com.example.myflynote.ui.onboarding.IntroStage { *; }
