@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -119,24 +120,37 @@ internal fun FlyNoteGraph(
         }
 
         composable<FlyNoteRoute.TrialTransition> {
-            TrialTransitionScreen()
+            BackHandler(enabled = true) {}
+            TrialTransitionScreen(
+                onFinished = {
+                    flyNoteViewModel.moveTo(StartupStep.TRIAL_TRANSITION, StartupStep.PAYWALL)
+                }
+            )
         }
 
         composable<FlyNoteRoute.Paywall> {
             val paywallViewModel: PaywallViewModel = viewModel()
             val paywallState by paywallViewModel.uiState.collectAsStateWithLifecycle()
+            val uriHandler = LocalUriHandler.current
 
-            BackHandler(enabled = paywallState.dialog == null) {
-                if (paywallViewModel.uiState.value.dialog == null) {
+            LaunchedEffect(paywallState.pendingLegalUrl) {
+                val url = paywallState.pendingLegalUrl ?: return@LaunchedEffect
+                runCatching { uriHandler.openUri(url) }
+                paywallViewModel.consumeLegalUrl()
+            }
+
+            BackHandler(enabled = paywallState.canClosePaywall) {
+                if (paywallViewModel.uiState.value.canClosePaywall) {
                     flyNoteViewModel.moveTo(StartupStep.PAYWALL, StartupStep.HOME)
                 }
             }
             PaywallScreen(
-                trialEnabled = paywallState.trialEnabled,
-                dialog = paywallState.dialog,
+                uiState = paywallState,
                 onTrialChange = paywallViewModel::setTrialEnabled,
-                onOpenDialog = paywallViewModel::openDialog,
+                onPurchaseClick = paywallViewModel::onPurchaseClick,
+                onLegalClick = paywallViewModel::onLegalClick,
                 onCloseDialog = paywallViewModel::closeDialog,
+                onOpenLegalUrl = paywallViewModel::onLegalLinkClick,
                 onClose = { flyNoteViewModel.moveTo(StartupStep.PAYWALL, StartupStep.HOME) }
             )
         }
