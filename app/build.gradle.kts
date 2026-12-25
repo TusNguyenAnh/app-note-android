@@ -1,4 +1,27 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use(::load)
+    }
+}
+
+fun admobConfigValue(key: String, fallback: String): String {
+    val fromLocal = localProperties.getProperty(key)?.trim().orEmpty()
+    if (fromLocal.isNotEmpty()) return fromLocal
+    val fromEnv = System.getenv(key)?.trim().orEmpty()
+    return fromEnv.ifEmpty { fallback }
+}
+
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testAdmobBannerId = "ca-app-pub-3940256099942544/9214589741"
+val testAdmobAppOpenId = "ca-app-pub-3940256099942544/9257395921"
+
+val releaseAdmobAppId = admobConfigValue("ADMOB_APP_ID", testAdmobAppId)
+val releaseAdmobBannerId = admobConfigValue("ADMOB_BANNER_AD_UNIT_ID", testAdmobBannerId)
+val releaseAdmobAppOpenId = admobConfigValue("ADMOB_APP_OPEN_AD_UNIT_ID", testAdmobAppOpenId)
 
 plugins {
     alias(libs.plugins.android.application)
@@ -21,12 +44,21 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["ADMOB_APP_ID"] = testAdmobAppId
+            buildConfigField("String", "ADMOB_BANNER_AD_UNIT_ID", "\"$testAdmobBannerId\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_AD_UNIT_ID", "\"$testAdmobAppOpenId\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            manifestPlaceholders["ADMOB_APP_ID"] = releaseAdmobAppId
+            buildConfigField("String", "ADMOB_BANNER_AD_UNIT_ID", "\"$releaseAdmobBannerId\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_AD_UNIT_ID", "\"$releaseAdmobAppOpenId\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -36,6 +68,9 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
+            manifestPlaceholders["ADMOB_APP_ID"] = testAdmobAppId
+            buildConfigField("String", "ADMOB_BANNER_AD_UNIT_ID", "\"$testAdmobBannerId\"")
+            buildConfigField("String", "ADMOB_APP_OPEN_AD_UNIT_ID", "\"$testAdmobAppOpenId\"")
         }
     }
 
@@ -73,6 +108,8 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2023.08.00"))
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
