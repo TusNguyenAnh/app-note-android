@@ -39,7 +39,6 @@ import com.example.myflynote.R
 import com.example.myflynote.ui.theme.FlyNoteHomeBlue
 import com.example.myflynote.ui.theme.FlyNoteHomeNoteAccent
 import com.example.myflynote.ui.theme.FlyNoteHomeNoteBackground
-import com.example.myflynote.ui.home.HomeCreateCard
 
 @Composable
 internal fun HomeScreen(
@@ -120,7 +119,7 @@ internal fun HomeScreen(
             }
 
             if (showBanner) {
-                HomeAdBanner(onInstall = { onAction(HomeAction.INSTALL) })
+                HomeAdBanner()
             }
         }
     }
